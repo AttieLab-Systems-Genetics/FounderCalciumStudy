@@ -26,7 +26,6 @@ ui <- function() {
         uiOutput("outs")
       )
     )
-  )
 }
 
 server <- function(session, input, output) {
@@ -35,7 +34,8 @@ server <- function(session, input, output) {
     tagList("This founder dataset consists of ",
             shiny::a("8 CC mice strains", href = "https://www.jax.org/news-and-insights/2009/april/the-collaborative-cross-a-powerful-systems-genetics-tool"),
             "and both sexes with measurement of calcium and protein expression.",
-            "The calcium and protein measurements are on different sets of mice, with the focus on correlation fo their signal across strain and sex."
+            "The calcium and protein measurements are on different sets of mice,",
+            "with the focus on correlation fo their signal across strain and sex.",
             "Select a protein and a calcium trait after deciding on trait order.",
             "Traits window supports partial matching to find desired traits.",
             "Facet plots by sex and subset strains if desired.",

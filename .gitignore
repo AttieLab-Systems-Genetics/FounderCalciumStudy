@@ -9,5 +9,8 @@
 *.rds
 data/
 rsconnect/
+renv.lock
 *.docx
 *.csv
+staging/
+.env

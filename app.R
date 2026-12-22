@@ -1,14 +1,22 @@
-library(shiny)
-devtools::install_cran("plotly") #  not yet on UW dataviz
-devtools::install_cran("markdown") #  not yet on UW dataviz
-devtools::install_cran("cowplot") #  not yet on UW dataviz
-devtools::install_cran("ggdendro") #  not yet on UW dataviz
-devtools::install_github("byandell/foundr")
-library(foundr)
+# https://connect.doit.wisc.edu/FounderCalciumStudy/
 
-traitData <- readRDS("traitData.rds")
-traitStats <- readRDS("traitStats.rds")
-traitSignal <- readRDS("traitSignal.rds")
+# Ensure pak and renv are installed
+if (!requireNamespace("pak", quietly = TRUE)) install.packages("pak")
+if (!requireNamespace("renv", quietly = TRUE)) install.packages("renv")
+#renv::install("byandell/foundr")
+#renv::install("byandell/foundrShiny")
+#renv::snapshot()
+#renv::record("byandell/foundr")
+#renv::record("byandell/foundrShiny")
+
+# Install CRAN and GitHub packages with pak
+pak::pak(c("plotly", "markdown", "cowplot", "ggdendro"))
+pak::pak(c("byandell/foundr", "byandell/foundrShiny"))
+options(shiny.sanitize.errors = FALSE)
+
+traitData <- read.csv("traitData.csv")
+traitStats <- read.csv("traitStats.csv")
+traitSignal <- read.csv("traitSignal.csv")
 customSettings <- list(
   help = "help.md",
   dataset = c(
@@ -19,14 +27,23 @@ customSettings <- list(
 
 ################################################################
 
-ui <- foundr::foundrUI("Islet Calcium Study")
+title <- "Islet Calcium Study"
 
+ui <- shiny::fluidPage(
+  shiny::titlePanel(title),
+  shiny::sidebarLayout(
+    shiny::sidebarPanel(
+      foundrShiny::foundrInput("foundr")
+    ),
+    shiny::mainPanel(
+      foundrShiny::foundrOutput("foundr")
+    )
+  )
+)
 server <- function(input, output, session) {
-  
-  foundr::foundrServer(input, output, session,
-                       traitData, traitStats, traitSignal,
-                       customSettings)
-  
+  foundrShiny::foundrServer("foundr",
+               traitData, traitSignal, traitStats,
+               customSettings)
   # Allow reconnect with Shiny Server.
   session$allowReconnect(TRUE)
 }

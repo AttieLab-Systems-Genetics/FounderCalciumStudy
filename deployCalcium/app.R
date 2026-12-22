@@ -1,32 +1,50 @@
-devtools::install_cran("plotly") #  not yet on UW dataviz
-devtools::install_cran("markdown") #  not yet on UW dataviz
-devtools::install_cran("cowplot") #  not yet on UW dataviz
-devtools::install_cran("ggdendro") #  not yet on UW dataviz
-devtools::install_github("byandell/foundr")
+# https://connect.doit.wisc.edu/FounderCalciumStudy/
+#
+# Zero-data Shiny app backed by FounderData (local FST store or shared S3 bucket).
+# Configure storage via FOUNDER_* and AWS_* environment variables (or Posit Connect Vars).
+# Local smoke test from repo root (use an absolute path since Shiny sets wd to appDir):
+#   FOUNDER_DATA_BACKEND=local FOUNDER_DATA_ROOT="$PWD/staging/FounderCalciumStudy" \
+#     Rscript -e 'shiny::runApp("deployCalcium", port = 3838)'
 
-traitData <- readRDS("traitData.rds")
-traitStats <- readRDS("traitStats.rds")
-traitSignal <- readRDS("traitSignal.rds")
+library(shiny)
+library(FounderData)
+library(foundrShiny)
+
+options(shiny.sanitize.errors = FALSE)
+
+# Prewarm small pinned metadata from S3 (no-op when FOUNDER_DATA_BACKEND = "local")
+FounderData::prewarm_on_boot()
+store <- FounderData::foundrStore()
+
 customSettings <- list(
-  help = "help.md",
-  dataset = c(
-    calcium = "Calcium traits",
-    protein = "Islet proteins",
-    basal = "Basal calcium"))
-
-################################################################
+  help      = FounderData::local_path("help.md", must_exist = FALSE),
+  condition = "condition",
+  group     = NULL,
+  dataset   = readRDS(FounderData::local_path("datasets.rds"))
+)
 
 title <- "Islet Calcium Study"
 
-ui <- foundr::ui(title)
+ui <- shiny::fluidPage(
+  shiny::titlePanel(title),
+  shiny::sidebarLayout(
+    shiny::sidebarPanel(
+      foundrShiny::foundrInput("foundr")
+    ),
+    shiny::mainPanel(
+      foundrShiny::foundrOutput("foundr")
+    )
+  )
+)
 
 server <- function(input, output, session) {
-  
-  foundr::server(input, output, session,
-                 traitData, traitSignal, traitStats,
-                 customSettings)
-  
-  # Allow reconnect with Shiny Server.
+  foundrShiny::foundrServer(
+    "foundr",
+    customSettings = customSettings,
+    store = store
+  )
+
+  # Allow reconnect with Shiny Server / Posit Connect.
   session$allowReconnect(TRUE)
 }
 
