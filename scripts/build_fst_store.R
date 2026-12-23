@@ -1,10 +1,10 @@
 #!/usr/bin/env Rscript
-# Build the local staged FST store for FounderCalciumStudy using FounderData.
+# Build the local staged FST store for FounderCalciumStudy using foundr + dataStore.
 # Run from the FounderCalciumStudy repository root:
 #   Rscript scripts/build_fst_store.R
 
-if (!requireNamespace("FounderData", quietly = TRUE)) {
-  stop("Package 'FounderData' is required. Install from byandell-sysgen/FounderData.")
+if (!requireNamespace("foundr", quietly = TRUE)) {
+  stop("Package 'foundr' is required. Install from byandell-sysgen/foundr.")
 }
 
 out_dir <- Sys.getenv("FOUNDER_STAGING_DIR", unset = "staging/FounderCalciumStudy")
@@ -34,7 +34,7 @@ help_path <- if (file.exists("deployCalcium/help.md")) {
   NULL
 }
 
-FounderData::foundr_build_fst_store(
+foundr::foundr_build_fst_store(
   traitData   = traitData,
   traitSignal = traitSignal,
   traitStats  = traitStats,
